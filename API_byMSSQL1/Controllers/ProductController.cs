@@ -20,32 +20,23 @@ namespace API_byMSSQL1.Controllers
         }
 
         [HttpGet]
-        public async Task<APIResponse> GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var Response = new APIResponse();
             try
             {
                 using IDbConnection con = new SqlConnection(_config);
                 var data = await con.QueryAsync<productResponse>("sp_GetAllProduct", commandType: CommandType.StoredProcedure);
-                Response.data = data;
-                Response.message = "Products Retrieved Successfully";
-                Response.code = 200;
-                Response.success = true;
+                return Ok(new APIResponse { data = data, message = "Products Retrieved Successfully", code = 200, success = true });
             }
             catch (Exception ex)
             {
-                Response.message = ex.Message;
-                Response.code = 999;
-                Response.success = false;
+                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
             }
-            return Response;
-
         }
 
         [HttpGet("{id}")]
-        public async Task<APIResponse> GetOne(int? id)
+        public async Task<IActionResult> GetOne(int? id)
         {
-            var response = new APIResponse();
             try
             {
                 var parameter = new DynamicParameters();
@@ -53,34 +44,21 @@ namespace API_byMSSQL1.Controllers
 
                 using IDbConnection con = new SqlConnection(_config);
                 var data = await con.QueryFirstOrDefaultAsync<productResponse>("sp_GetOneProduct", parameter, commandType: CommandType.StoredProcedure);
+
                 if (data != null)
-                {
-                    response.data = data;
-                    response.message = "Product Retrieved Successfully";
-                    response.success = true;
-                    response.code = 200;
-                }
+                    return Ok(new APIResponse { data = data, message = "Product Retrieved Successfully", code = 200, success = true });
                 else
-                {
-                    response.message = "Product Not Found";
-                    response.success = false;
-                    response.code = 404;
-                    return response;
-                }
+                    return NotFound(new APIResponse { message = "Product Not Found", code = 404, success = false });
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                response.message = ex.Message;
-                response.code = 999;
-                response.success = false;
+                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
             }
-            return response;
         }
 
         [HttpPost]
-        public async Task<APIResponse> Insert(ProductModel p)
+        public async Task<IActionResult> Insert(ProductModel p)
         {
-            var response = new APIResponse();
             try
             {
                 var parameter = new DynamicParameters();
@@ -91,24 +69,17 @@ namespace API_byMSSQL1.Controllers
                 using IDbConnection con = new SqlConnection(_config);
                 await con.ExecuteAsync("sp_insert", parameter, commandType: CommandType.StoredProcedure);
 
-                response.message = "Product Added Successfully";
-                response.success = true;
-                response.code = 200;
-
+                return Ok(new APIResponse { message = "Product Added Successfully", code = 200, success = true });
             }
             catch (Exception ex)
             {
-                response.message = ex.Message;
-                response.code = 999;
-                response.success = false;
+                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
             }
-            return response;
         }
 
         [HttpPut]
-        public async Task<APIResponse> Update(productUpdate u)
+        public async Task<IActionResult> Update(productUpdate u)
         {
-            var response = new APIResponse();
             try
             {
                 var parameter = new DynamicParameters();
@@ -118,43 +89,36 @@ namespace API_byMSSQL1.Controllers
                 parameter.Add("@stock", u.stock, DbType.Int32);
 
                 using IDbConnection con = new SqlConnection(_config);
-                await con.ExecuteAsync("sp_UpdateProduct",parameter, commandType: CommandType.StoredProcedure);
+                await con.ExecuteAsync("sp_UpdateProduct", parameter, commandType: CommandType.StoredProcedure);
 
-                response.message = "Product Updated Successfully";
-                response.success = true;
-                response.code = 200;
+                return Ok(new APIResponse { message = "Product Updated Successfully", code = 200, success = true });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                response.message = ex.Message;
-                response.code = 999;
-                response.success = false;
+                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
             }
-            return response;
         }
 
         [HttpDelete("{id}")]
-        public async Task<APIResponse> Delete(int? id)
+        public async Task<IActionResult> Delete(int? id)
         {
-            var response = new APIResponse();
-           
             try
             {
                 var parameter = new DynamicParameters();
                 parameter.Add("@id", id, DbType.Int32);
+
                 using IDbConnection con = new SqlConnection(_config);
-                var data = await con.ExecuteAsync("sp_delete", parameter, commandType: CommandType.StoredProcedure);
-                response.message = "Product Deleted Successfully";
-                response.success = true;
-                response.code = 200;
+                var rowsAffected = await con.ExecuteAsync("sp_delete", parameter, commandType: CommandType.StoredProcedure);
+
+                if (rowsAffected > 0)
+                    return Ok(new APIResponse { message = "Product Deleted Successfully", code = 200, success = true });
+                else
+                    return NotFound(new APIResponse { message = "Product Not Found", code = 404, success = false });
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                response.message = ex.Message;
-                response.code = 999;
-                response.success = false;
+                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
             }
-            return response;
         }
     }
 }
