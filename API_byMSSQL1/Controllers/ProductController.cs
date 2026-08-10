@@ -30,7 +30,7 @@ namespace API_byMSSQL1.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
+                return StatusCode(500, new APIResponse { message = ex.Message, code = 500, success = false });
             }
         }
 
@@ -52,7 +52,7 @@ namespace API_byMSSQL1.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
+                return StatusCode(500, new APIResponse { message = ex.Message, code = 500, success = false });
             }
         }
 
@@ -73,7 +73,7 @@ namespace API_byMSSQL1.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
+                return StatusCode(500, new APIResponse { message = ex.Message, code = 500, success = false });
             }
         }
 
@@ -95,7 +95,7 @@ namespace API_byMSSQL1.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
+                return StatusCode(500, new APIResponse { message = ex.Message, code = 500, success = false });
             }
         }
 
@@ -117,7 +117,7 @@ namespace API_byMSSQL1.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(999, new APIResponse { message = ex.Message, code = 999, success = false });
+                return StatusCode(500, new APIResponse { message = ex.Message, code = 500, success = false });
             }
         }
     }
